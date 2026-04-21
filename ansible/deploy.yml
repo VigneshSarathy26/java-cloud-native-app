@@ -1,0 +1,25 @@
+---
+- name: Deploy Ecommerce API
+  hosts: all
+  become: yes
+  vars:
+    app_directory: /opt/ecommerce-api
+    docker_compose_file: "{{ app_directory }}/compose.yaml"
+
+  tasks:
+    - name: Ensure app directory exists
+      file:
+        path: "{{ app_directory }}"
+        state: directory
+        mode: '0755'
+
+    - name: Copy docker-compose file
+      copy:
+        src: ../compose.yaml
+        dest: "{{ docker_compose_file }}"
+
+    - name: Deploy stack using Docker Compose
+      docker_compose:
+        project_src: "{{ app_directory }}"
+        state: present
+        pull: yes
